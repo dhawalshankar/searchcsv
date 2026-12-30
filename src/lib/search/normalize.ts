@@ -1,6 +1,8 @@
 export const MAX_QUERY_LENGTH = 120;
+export const MAX_FUZZY_QUERY_LENGTH = 60;
 
 const LEGAL_SUFFIX_RE = /\s+(?:private limited|limited|private)$/;
+const LEADING_HONORIFIC_RE = /^(?:m\s+s|ms|the)\s+/;
 
 /**
  * Normalizes display names and user queries into a clean lowercase form:
@@ -43,10 +45,11 @@ export function normalizeFull(raw: string): string {
  * focuses on the distinguishing brand and sector words.
  */
 export function normalizeCore(raw: string): string {
-  const full = normalizeFull(raw);
+  const full = normalizeFull(raw).replace(LEADING_HONORIFIC_RE, "");
   const withoutSuffix = full.replace(LEGAL_SUFFIX_RE, "").trim();
   const withoutIndia = withoutSuffix
     .replace(/\bindia\b/g, " ")
+    .replace(/\s+and\s+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   return withoutIndia;

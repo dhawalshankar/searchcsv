@@ -13,6 +13,7 @@ import {
   foldCinConfusables,
   isBoilerplateOnlyQuery,
   isCinLikeQuery,
+  MAX_FUZZY_QUERY_LENGTH,
   MAX_QUERY_LENGTH,
   normalizeCin,
   normalizeCore,
@@ -160,7 +161,13 @@ export function createSearchEngine(companies: Company[]): SearchEngine {
   const allStatuses = Array.from(new Set(companies.map((c) => c.status)));
 
   function buildSuggestions(queryCore: string, cinLike: boolean): string[] {
-    if (cinLike || queryCore.length < 3) return [];
+    if (
+      cinLike ||
+      queryCore.length < 3 ||
+      queryCore.length > MAX_FUZZY_QUERY_LENGTH
+    ) {
+      return [];
+    }
     const seen = new Set<string>();
     const out: string[] = [];
 
@@ -392,9 +399,10 @@ export function createSearchEngine(companies: Company[]): SearchEngine {
         ? (doc.company.oldName ?? "").toLowerCase()
         : doc.rawNameLower;
       if (queryHasParensIndia && !rawLower.includes("(india)")) {
-        penalty += 1;
-      } else if (queryHasPlainIndia && rawLower.includes("(india)")) {
-        penalty += 1;
+        penalty += rawLower.includes("india") ? 1 : 2;
+      } else if (queryHasPlainIndia) {
+        if (!rawLower.includes("india")) penalty += 2;
+        else if (rawLower.includes("(india)")) penalty += 1;
       }
       if (querySpecifiesLegalForm) {
         const docFull = isOld ? doc.oldNameFull : doc.nameFull;
@@ -594,10 +602,25 @@ export function createSearchEngine(companies: Company[]): SearchEngine {
     }
 
     // --- Tier 5 (fuzzy): Tuned Fuse.js over core name & old name ---
-    // Skipped for CIN-like, boilerplate-only, and very short (1–2 char) queries.
-    if (!cinLike && !hasOnlyBoilerplate && !isTooShort && queryCore.length >= 3) {
+    // Skipped for CIN-like, boilerplate-only, very short (1–2 char), and
+    // oversized (>60 char) queries where Fuse Bitap matching becomes slow/noisy.
+    // Also skipped for multi-word queries that already have exact Tier 3/4 hits
+    // so near-distance brands (e.g. "Aarohan" vs "Manthan") don't leak in.
+    const hasExactMultiWordHit =
+      queryCore.includes(" ") &&
+      Array.from(matches.values()).some(
+        (m) => (m.tier === 3 || m.tier === 4) && m.subRank <= 1
+      );
+    if (
+      !cinLike &&
+      !hasOnlyBoilerplate &&
+      !isTooShort &&
+      !hasExactMultiWordHit &&
+      queryCore.length >= 3 &&
+      queryCore.length <= MAX_FUZZY_QUERY_LENGTH
+    ) {
       const isMultiWord = queryCore.includes(" ");
-      const maxFuzzyScore = isMultiWord ? 0.28 : 0.35;
+      const maxFuzzyScore = isMultiWord ? 0.31 : 0.35;
       const oldNameScoreBias = 0.03;
 
       const nameHits = nameFuse.search(queryCore);
