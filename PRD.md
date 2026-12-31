@@ -1,9 +1,10 @@
 # FileSure Company Search — Product Requirements Document (PRD)
 
-**Status:** Draft (awaiting architecture approval before implementation)  
+**Status:** Final — Implemented, Pushed to GitHub & Verified Live on Vercel  
 **Target Users:** Chartered Accountants (CAs), corporate lawyers, and business owners  
 **Dataset:** `companies.csv` (600 made-up Indian unlisted companies; **read-only, never modified**)  
-**Stack:** Next.js (App Router) · TypeScript (`strict: true`) · Tailwind CSS · Fuse.js · PapaParse · Vercel  
+**Stack:** Next.js `15.5.31` (App Router) · TypeScript (`strict: true`) · Tailwind CSS v4 · Fuse.js · PapaParse · Vercel  
+**Related Docs:** [`README.md`](./README.md) · [`ARCHITECTURE.md`](./ARCHITECTURE.md) · [`ai-chats/filesure-development.md`](./ai-chats/filesure-development.md)  
 **Submission Deadline:** Thursday, 31 December 2026 at 11:59 pm IST  
 
 ---
@@ -173,11 +174,11 @@ Name-level collisions are pervasive:
 | Area | Rejected Alternatives | Chosen Approach | Rationale |
 |---|---|---|---|
 | **Data ingestion** | Client `fetch` + browser PapaParse (waterfall + flicker); pre-build `.json` script (two sources of truth) | **Server Component reads `companies.csv` once via PapaParse** (static build) → passes `Company[]` prop | Single source of truth, zero fetch waterfall, zero client PapaParse bytes, auto-updates if CSV changes |
-| **Name normalization** | Raw strings (breaks on `Pvt Ltd` / `(India)`); heavy NLP/Soundex (unpredictable, overkill for 25 brands) | **Shared ~25-line deterministic normalizer** producing `normalizedFull` & `normalizedCore` (strips suffix + optional `india`) | Exact same function runs at index & query time; display strings stay untouched |
-| **Fuzzy matching** | Raw Fuse.js on all fields (digit noise on CIN, suffix dilution, `location: 0` penalty); custom Levenshtein/n-gram engine | **Targeted Fuse.js on `coreName` & `coreOldName`** (`ignoreLocation: true`, `threshold ~0.35`, `minMatchCharLength: 2`) **+ separate CIN matcher** | Uses Fuse.js where it excels; isolates CIN matching from text noise; skips fuzzy for 1–2 char queries |
+| **Name normalization** | Raw strings (breaks on `Pvt Ltd` / `(India)`); heavy NLP/Soundex (unpredictable, overkill for 25 brands) | **Shared deterministic normalizer (`normalize.ts`)** producing `normalizedFull` & `normalizedCore` (also strips leading `M/s`/`The`, standalone `and`, and optional `india`) | Exact same function runs at index & query time; display strings stay untouched |
+| **Fuzzy matching** | Raw Fuse.js on all fields (digit noise on CIN, suffix dilution, `location: 0` penalty); custom Levenshtein/n-gram engine | **Targeted Fuse.js on `coreName` & `coreOldName`** (`ignoreLocation: true`, `threshold: 0.36`, cutoffs `≤ 0.31` multi-word / `≤ 0.35` single-word, `minMatchCharLength: 2`, capped at `60` chars) **+ separate CIN matcher** | Uses Fuse.js where it excels; isolates CIN matching from text noise; skips fuzzy for 1–2 char, boilerplate-only, oversized, and exact multi-word hits |
 | **Ranking** | Raw Fuse.js float score (old-name collisions tie/beat current names); 10-weight composite formula | **5-tier deterministic ranker** + clear tie-breakers | Easy to trace live in 60s; guarantees current names beat colliding old names while surfacing old-name hits |
 | **Filtering** | Fuse.js extended search operators (fragile, hides unfiltered count) | **In-memory `filter()` after ranking** | `< 0.1 ms` on 600 rows; computes `unfilteredMatchCount` and facet counts for free |
-| **Performance** | Web Worker / API routes / DB / virtualization library | **Synchronous `useMemo` + 30-row progressive pagination** (`Show 30 more`) | 600 rows ≈ `121 KiB` compact JSON (`~15.7 KiB` gzipped); search runs in ~0.5–3 ms; pagination keeps DOM fast and preserves native `Ctrl+F` |
+| **Performance** | Web Worker / API routes / DB / virtualization library | **Synchronous `useMemo` + 30-row progressive pagination** (`Show 30 more`) | 600 rows ≈ `121 KiB` compact JSON (`~15.7 KiB` gzipped); measured `p50 = 1.05 ms`, `p95 = 4.84 ms`, `max = 6.36 ms`; pagination keeps DOM fast and preserves native `Ctrl+F` |
 
 ### 4.2 Five-Tier Ranking Rules
 1. **Exact CIN** (`company_number` matches normalized alphanumeric query)
@@ -210,32 +211,40 @@ Name-level collisions are pervasive:
 
 ---
 
-## 5. Proposed File Structure
+## 5. Actual File Structure
 
 ```text
-companies.csv                      # untouched source of truth
-PRD.md                             # this document
-ai-chats/                          # unedited .md exports of all AI conversations
+companies.csv                      # untouched source of truth (600 rows, 61,117 bytes)
+PRD.md                             # finalized product requirements & CSV audit
+ARCHITECTURE.md                    # plain-English architecture walkthrough + Mermaid diagrams
+README.md                          # quick overview, sample searches, and local setup
+docs/images/                       # 5 crisp SVG reference diagrams
+ai-chats/
+  filesure-development.md          # unedited .md export of AI development chat
 src/
-  types/company.ts                 # Company, SearchResult, MatchReason, Filters
+  types/company.ts                 # Company, SearchResult, MatchReason, Filters, SearchOutcome
   lib/
-    loadCompanies.ts               # server-only PapaParse loader + schema validation
-    format.ts                      # deterministic en-IN date & ₹ Cr/L formatters
+    loadCompanies.ts               # server-only PapaParse loader + strict schema validation
+    format.ts                      # deterministic en-IN date, ₹ Cr/L & 6-part CIN parser
     search/
-      normalize.ts                 # shared text, suffix, (India), and CIN normalization
-      engine.ts                    # 5-tier ranker, tuned Fuse.js, filters, facets
+      normalize.ts                 # text, suffix, M/s/The, (India), CIN & Damerau-Levenshtein
+      engine.ts                    # 4 Fuse.js indexes, 5-tier ranker, facets & suggestions
   components/
-    SearchApp.tsx                  # thin client shell (state, URL sync, pagination, drawer)
-    SearchBar.tsx                  # accessible search input, clear button, long-input guard
-    FilterBar.tsx                  # State & Status filters + live counts + reset chips
-    ResultCard.tsx                 # disambiguation-first card + highlight + CIN copy
-    CompanyDrawer.tsx              # full record detail panel / mobile bottom sheet
-    EmptyState.tsx                 # empty / no-match / filter-conflict recovery UI
+    SearchApp.tsx                  # thin client shell (state, URL sync, pagination, drawer focus)
+    SearchBar.tsx                  # accessible search input, clear, '/' shortcut, truncation alert
+    FilterBar.tsx                  # State & Status filters + live cross-facet counts + chips
+    ResultCard.tsx                 # stretched-button card, badges, highlight & CIN copy
+    CompanyDrawer.tsx              # focus-trapped detail drawer + 6-part CIN breakdown
+    EmptyState.tsx                 # filter-conflict & true zero-match ("Did you mean?") UI
+    HighlightText.tsx              # safe escaped-regex token highlighter
+    StatusBadge.tsx                # semantic dot + text status badge
   app/
-    layout.tsx                     # metadata, fonts, shell
-    page.tsx                       # static Server Component calling loadCompanies()
+    globals.css                    # Tailwind v4 tokens & tabular-nums monospace utility
+    layout.tsx                     # metadata, viewport & shell
+    page.tsx                       # static Server Component (force-static) calling loadCompanies()
 scripts/
-  eval-search.ts                   # golden query evaluation harness against real CSV
+  eval-search.ts                   # 25 golden query test cases against real CSV
+  edge-qa.ts                       # exhaustive QA (600 CINs, 90 old names, collisions, perf, security)
 ```
 
 ---
@@ -267,15 +276,25 @@ Real test queries directly sourced from `companies.csv` to run in `scripts/eval-
 
 ---
 
-## 7. Phased Implementation Plan
+## 7. Implementation Status & Verification
 
-1. **Phase 1 — Scaffold & Data Loader:** Initialize Next.js App Router + TypeScript + Tailwind + Fuse.js + PapaParse (preserving `companies.csv`, `PRD.md`, and `ai-chats/`). Build `types/company.ts`, `lib/loadCompanies.ts`, and `lib/format.ts`. Verify exact `600` rows parsed cleanly.
-2. **Phase 2 — Search Engine & Evaluation Harness:** Build `lib/search/normalize.ts` and `lib/search/engine.ts`. Write `scripts/eval-search.ts` covering the golden test set above, inspect real outputs, and tune Fuse threshold/ranking based on evidence.
-3. **Phase 3 — UI Components & Disambiguation UX:** Build `SearchBar`, `FilterBar`, `ResultCard`, `CompanyDrawer`, `EmptyState`, and `SearchApp` with clean FileSure-grade typography, `tabular-nums` monospace identifiers, match highlighting, old-name badges, copy-CIN affordance, and URL sync.
-4. **Phase 4 — Responsive QA, Accessibility & Hardening:** Verify desktop (`1440px`/`1280px`) and mobile (`375px`/`390px`), keyboard/focus handling, `aria-live`, regex/500-char inputs, zero TS/ESLint errors, and clean `npm run build` (static generation confirmed).
-5. **Phase 5 — Deployment & Submission Deliverables:**
-   - Push clean public GitHub repo with crisp `README.md`
-   - Deploy to Vercel and verify public incognito access on laptop & phone
-   - Export **all** AI chats as unedited `.md` files into `ai-chats/` and confirm full user prompts are readable
-   - Record **5–10 min unscripted camera + screen walkthrough** (demo, query trace + failure check, architecture decisions, real AI mistake + fix)
-   - Submit before **31 Dec 2026, 11:59 pm IST**
+### Completed Phases
+1. **[x] Phase 1 — Scaffold & Data Loader:** Next.js App Router (`15.5.31`), TypeScript (`strict: true`), Tailwind v4, Fuse.js, PapaParse installed and configured. `loadCompanies.ts` strictly parses and validates all `600` rows from the untouched `companies.csv`.
+2. **[x] Phase 2 — Search Engine & Evaluation Harness:** Implemented `normalize.ts` and `engine.ts` (4 Fuse.js indexes, 5-tier ranker, CIN confusables + Damerau-Levenshtein, live cross-facet counts, `Did you mean?` fallback). Tuned after real test failures:
+   - Fixed weak `0.435` current-name fuzzy noise outranking `0.163` old-name hit (`"Evrline Foods Pvt Ltd"`).
+   - Tightened post-Fuse score cutoffs (`0.31` multi-word / `0.35` single-word) and added `hasExactMultiWordHit` guard so exact multi-word lookups never leak near-distance brands (`"Aarohan"` vs `"Manthan"`).
+   - Added `MAX_FUZZY_QUERY_LENGTH = 60` (cut worst-case 5,000-char paste latency from `154 ms` → `6.36 ms`).
+   - Handled leading `M/s` / `M/s.` / `The`, standalone `and` (`&`), and `India` precision penalty.
+3. **[x] Phase 3 — UI Components & Disambiguation UX:** Built all 8 components with stretched accessible card buttons (no nested interactive controls), `Matched former name` / `CIN` / `Close spelling match` badges, `tabular-nums` monospace CIN + copy button + `sr-only` confirmation, focus-trapped `CompanyDrawer` with 6-part CIN breakdown, `FilterBar` with live cross-facet counts, `EmptyState` (filter-conflict + suggestions), and `history.replaceState` URL sync.
+4. **[x] Phase 4 — Automated QA, Docs & Hardening:**
+   - `npm run eval`: **25 / 25 passed**
+   - `scripts/edge-qa.ts`: **0 failures** — exact/formatted/suffix/prefix CINs `600/600`, confusable/transposed/del-1 sample `100/100`, old names & suffix-flips `90/90`, cross-collisions `30/30`, security payloads & facet invariants passed; `p50 = 1.05 ms`, `p95 = 4.84 ms`, `max = 6.36 ms`
+   - `npm run typecheck` (`0` errors) · `npm run lint` (`0` errors, `0` warnings) · `npm run build` (**succeeded**, `○ /` statically prerendered, `21.6 kB` route / `124 kB` First Load JS)
+   - SSR HTML probe verified `HTTP 200`, landmarks, `aria-live`, no nested `article[role="button"]`, and zero error boundaries
+   - Wrote plain-English [`README.md`](./README.md), [`ARCHITECTURE.md`](./ARCHITECTURE.md) with Mermaid diagrams, and 5 SVG diagrams in `docs/images/`
+
+### Remaining Before Submission (Due 31 Dec 2026, 11:59 pm IST)
+- [x] **Live browser check** completed by user on desktop & mobile.
+- [x] **Public GitHub repo** pushed.
+- [x] **Vercel deployment** live and checked.
+

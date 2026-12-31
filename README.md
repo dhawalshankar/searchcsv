@@ -1,79 +1,81 @@
 # FileSure Company Search
 
-A fast, typo-tolerant Indian company search application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Fuse.js**, and **PapaParse** over the provided 600-record sample dataset (`companies.csv`, kept completely untouched).
+A simple, fast search page for finding Indian companies from a list of **600 made-up companies** (`companies.csv`).
 
-Designed for Chartered Accountants, corporate lawyers, and business owners who need to locate the right legal entity quickly — even with spelling mistakes, former names, `Pvt Ltd` vs `Private Limited` differences, partial/typoed CINs, or near-identical twin companies.
+People rarely type a company's exact official name. You might spell a word wrong, type an old name, write `Pvt Ltd` instead of `Private Limited`, or only remember the last 6 digits of the company number (CIN). This app finds the right company anyway — and shows enough details to tell two similar companies apart.
 
-## Key Features
+---
 
-- **Multi-field search:** Current registered name, former name (`old_name`), and 21-character CIN (`company_number`).
-- **Typo & naming normalization:**
-  - Normalizes legal suffixes (`Pvt Ltd` / `Pvt. Ltd.` ↔ `Private Limited`, `Ltd` ↔ `Limited`) strictly in the search index — never mutating official display names.
-  - Folds `(India)` and `India` cleanly so twin variants appear together.
-  - Handles brand spelling mistakes via tuned Fuse.js indexes (`ignoreLocation: true`, `threshold: 0.36`, separate indexes for current name vs former name).
-  - Isolates CIN matching to ID-like queries (exact, prefix/suffix, `O`/`0` & `I`/`1` confusable fallback, and bounded Damerau-Levenshtein for transpositions/typos).
-- **5-tier deterministic ranking:**
-  1. Exact CIN
-  2. Partial / prefix / confusable / near-typo CIN
-  3. Exact or prefix current name (full match precision above suffix-stripped core)
-  4. Exact or prefix former name (explicitly badged *"Matched former name"*)
-  5. Token-all / substring / fuzzy matches (current name above former name)
-  - Tie-breakers: raw precision → `Active` first *(tie-breaker only — never hides non-Active records)* → alphabetical name → newer incorporation date → CIN.
-- **Near-twin disambiguation:** Every card surfaces registered name (with safe escaped-regex highlighting), status badge (color + text), former name, monospace `tabular-nums` CIN with one-click copy, state, incorporation date, and paid-up capital (`₹ Cr/L`). Clicking opens a detail drawer with a factual CIN structure breakdown.
-- **Smart filtering & recovery:**
-  - State (`10`) and Status (`4`) filters with live cross-facet counts, active filter pills, and one-click reset.
-  - Filter-conflict empty state showing how many valid matches exist outside active filters.
-  - Zero-match state with clickable *"Did you mean?"* suggestions (relaxed secondary Fuse pass) and safe truncation for very long inputs (`120`-char active scoring cap) and regex special characters.
-  - Shareable URL state via `history.replaceState`.
+## What It Does
 
-## Architecture
+- **Finds companies even with mistakes:** Spelling errors (`Vasundhara` → `Vasundhra`), short forms (`Pvt Ltd` ↔ `Private Limited`), missing or swapped words (`Logistics Manthan`), or extra prefixes like `M/s` and `The`.
+- **Searches old names too:** Clearly marks results with an amber **"Matched former name"** badge so you know why a company showed up.
+- **Searches company numbers (CIN):** Works with full numbers, lowercase or spaces, just the last 6 digits (`100411`), or small typos (like typing `O` instead of `0`).
+- **Helps tell similar companies apart:** Every card shows the **registered name**, **status**, **old name** (if any), **CIN** (with a Copy button), **state**, **incorporation date**, and **paid-up capital**. Click any card to see the full details.
+- **Filters by State and Status:** Filter across all 10 states and 4 statuses (`Active`, `Amalgamated`, `Under Liquidation`, `Strike Off`) — with live counts next to each option.
+- **Helpful when nothing matches:** If your filters are hiding matches, it tells you how many exist and gives a one-click button to clear them. If nothing matches at all, it suggests close spellings to try instead.
+- **Shareable links:** Your search and filters stay in the browser URL so you can copy and send the link to someone else.
 
-```text
-companies.csv                   # untouched source of truth (600 rows)
-src/
-  types/company.ts              # domain types
-  lib/
-    loadCompanies.ts            # server-only PapaParse loader & validation
-    format.ts                   # deterministic en-IN date, capital & CIN breakdown helpers
-    search/
-      normalize.ts              # shared normalization, CIN confusables & Damerau-Levenshtein
-      engine.ts                 # 5-tier ranker, tuned Fuse.js indexes, filters & facets
-  components/
-    SearchApp.tsx               # thin client shell (state, URL sync, pagination, drawer)
-    SearchBar.tsx               # accessible search input, clear button, '/' shortcut
-    FilterBar.tsx               # status pills, state selector, active filter chips
-    ResultCard.tsx              # disambiguation-first card + CIN copy
-    CompanyDrawer.tsx           # full record drawer / mobile sheet
-    EmptyState.tsx              # filter-conflict & no-match recovery
-    HighlightText.tsx           # safe escaped-regex token highlighter
-    StatusBadge.tsx             # semantic text + dot badge
-  app/
-    page.tsx                    # static Server Component calling loadCompanies()
-    layout.tsx                  # metadata & viewport
-scripts/
-  eval-search.ts                # 25 golden query test cases against companies.csv
-```
+---
 
-## Scaling Note
+## How It Works (in 10 Seconds)
 
-For 600 static records (~121 KiB compact JSON, ~15.7 KiB gzipped), build-time CSV loading + client-side search delivers sub-3 ms queries with zero API latency or cold starts. At real MCA scale (50k–millions of records), search would move server-side to Postgres `pg_trgm` or a dedicated engine (Typesense / Meilisearch) with cursor pagination.
+![FileSure Company Search System Architecture](./docs/images/architecture-overview.svg)
 
-## Local Development
+1. When the app is built, the server reads `companies.csv` **once** and checks every row is valid.
+2. All 600 companies are sent straight to the browser — there is no database and no slow server call on every keystroke.
+3. When you type, the app cleans up your text, checks for a company number or name match, ranks the best matches at the top, and updates the results in about **1 millisecond**.
+
+Want the full plain-English walkthrough with diagrams? Read **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+
+---
+
+## Try These Searches
+
+| What to type | What it tests |
+|---|---|
+| `Vasundhara` | Spelling mistake (finds `Vasundhra`) |
+| `Everline Foods Private Limited` | Old name stored as `Everline Foods Pvt Ltd` |
+| `U91543WB1991PTC100411` | Exact 21-character company number (CIN) |
+| `U91543WB1991PTC1O0411` | Typo in CIN (letter `O` instead of number `0`) |
+| `Harbourly Electricals Private Limited` | Same name used as a current name AND another company's old name |
+| `Manthan Logistics` + `Telangana` + `Active` | Two very similar active companies in the same state |
+| `Quillon Agro` + `Maharashtra` | Active filter hiding 5 matching companies in other states |
+| `Vasundhxxx` | No match — shows clickable "Did you mean?" suggestions |
+
+---
+
+## Run It on Your Computer
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open **http://localhost:3000** in your browser.
 
-## Verification
+### Run Checks & Build
 
 ```bash
-npm run eval       # 25 golden search queries against companies.csv
-npm run typecheck  # strict TypeScript check
-npm run lint       # ESLint check
-npm run build      # static production build
+npm run eval       # Runs 25 real search tests (25/25 passing)
+npm run typecheck  # Checks TypeScript types (0 errors)
+npm run lint       # Checks code style (0 errors)
+npm run build      # Builds the production app
 ```
 
-See [PRD.md](./PRD.md) for the full dataset audit, design decisions, and trade-offs.
+---
+
+## Project Files
+
+- **[`ARCHITECTURE.md`](./ARCHITECTURE.md)** — Plain-English guide to how the code works, with diagrams and real examples.
+- **[`PRD.md`](./PRD.md)** — Original requirements, full CSV audit, and design decisions.
+- **[`companies.csv`](./companies.csv)** — The 600-company dataset (unchanged).
+- **[`src/`](./src/)** — The Next.js app, search engine, and UI components.
+- **[`scripts/`](./scripts/)** — Automated test scripts (`eval-search.ts` and `edge-qa.ts`).
+- **[`ai-chats/filesure-development.md`](./ai-chats/filesure-development.md)** — Unedited chat log of how this was built.
+
+---
+
+## Tech Stack
+
+**Next.js (App Router)** · **TypeScript** · **Tailwind CSS** · **Fuse.js** (fuzzy spelling match) · **PapaParse** (CSV reader)

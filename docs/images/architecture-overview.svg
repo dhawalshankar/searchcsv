@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1120" height="560" rx="16" fill="#f6f8fb" stroke="#e2e8f0"/>
+
+  <!-- Header -->
+  <text x="36" y="42" font-size="20" font-weight="700" fill="#0f2544">FileSure Company Search — System Architecture</text>
+  <text x="36" y="64" font-size="13" fill="#475569">Build-time static CSV ingestion (server-only PapaParse) + instant client-side hybrid search engine (Fuse.js + deterministic rules)</text>
+
+  <!-- Zone 1: Build Time (Server / Static) -->
+  <rect x="28" y="88" width="320" height="398" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="6 4"/>
+  <rect x="44" y="102" width="176" height="24" rx="12" fill="#0f2544"/>
+  <text x="132" y="118" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">BUILD TIME · SERVER ONLY</text>
+
+  <!-- companies.csv -->
+  <rect x="52" y="144" width="272" height="74" rx="10" fill="#f8fafc" stroke="#94a3b8" filter="url(#shadow)"/>
+  <rect x="64" y="158" width="44" height="44" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="86" y="185" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">CSV</text>
+  <text x="120" y="172" font-size="14" font-weight="700" fill="#0f172a">companies.csv</text>
+  <text x="120" y="191" font-size="11.5" fill="#475569">600 rows · 7 columns · 61.1 KB</text>
+  <text x="120" y="207" font-size="11" fill="#059669" font-weight="600">Read-only source of truth</text>
+
+  <line x1="188" y1="218" x2="188" y2="250" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- loadCompanies.ts -->
+  <rect x="52" y="254" width="272" height="96" rx="10" fill="#eff6ff" stroke="#93c5fd" filter="url(#shadow)"/>
+  <text x="68" y="278" font-size="13.5" font-weight="700" fill="#1e3a8a">src/lib/loadCompanies.ts</text>
+  <text x="68" y="298" font-size="11.5" fill="#334155">• PapaParse (header, trim, greedy skip)</text>
+  <text x="68" y="316" font-size="11.5" fill="#334155">• Strict CIN / ISO date / enum / INR checks</text>
+  <text x="68" y="334" font-size="11.5" fill="#1d4ed8" font-weight="600">• PapaParse stays out of client bundle</text>
+
+  <line x1="188" y1="350" x2="188" y2="382" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- page.tsx -->
+  <rect x="52" y="386" width="272" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8" filter="url(#shadow)"/>
+  <text x="68" y="410" font-size="13.5" font-weight="700" fill="#0f172a">src/app/page.tsx</text>
+  <text x="68" y="429" font-size="11.5" fill="#475569">Static Server Component (force-static)</text>
+  <text x="68" y="447" font-size="11" fill="#64748b">Props: companies[600], states[10], statuses[4]</text>
+
+  <!-- Arrow across boundary -->
+  <line x1="324" y1="426" x2="394" y2="426" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <rect x="331" y="394" width="66" height="24" rx="6" fill="#dbeafe"/>
+  <text x="364" y="405" font-size="9.5" font-weight="700" fill="#1e40af" text-anchor="middle">~121 KiB</text>
+  <text x="364" y="415" font-size="9" fill="#1e40af" text-anchor="middle">~15.7 gz</text>
+
+  <!-- Zone 2: Client Runtime -->
+  <rect x="396" y="88" width="696" height="398" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="414" y="102" width="194" height="24" rx="12" fill="#1d4ed8"/>
+  <text x="511" y="118" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">BROWSER RUNTIME · CLIENT</text>
+
+  <!-- SearchApp.tsx -->
+  <rect x="418" y="370" width="236" height="96" rx="10" fill="#f8fafc" stroke="#64748b" filter="url(#shadow)"/>
+  <text x="434" y="394" font-size="13.5" font-weight="700" fill="#0f172a">SearchApp.tsx</text>
+  <text x="434" y="413" font-size="11.5" fill="#475569">• State: query, filters, page, drawer</text>
+  <text x="434" y="431" font-size="11.5" fill="#475569">• URL sync: history.replaceState</text>
+  <text x="434" y="449" font-size="11.5" fill="#475569">• Pagination: 30 cards / page</text>
+
+  <!-- Search Engine Box -->
+  <rect x="418" y="146" width="332" height="192" rx="10" fill="#fefce8" stroke="#facc15" filter="url(#shadow)"/>
+  <text x="434" y="170" font-size="13.5" font-weight="700" fill="#713f12">Hybrid Search Engine (useMemo once)</text>
+  <text x="434" y="188" font-size="11" fill="#854d0e">src/lib/search/normalize.ts + engine.ts · builds in ~17 ms</text>
+
+  <rect x="434" y="200" width="144" height="56" rx="7" fill="#ffffff" stroke="#fde047"/>
+  <text x="506" y="219" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">normalize.ts</text>
+  <text x="506" y="235" font-size="10.2" fill="#475569" text-anchor="middle">Pvt Ltd ↔ Private Ltd</text>
+  <text x="506" y="248" font-size="10.2" fill="#475569" text-anchor="middle">M/s · (India) · O→0/I→1</text>
+
+  <rect x="590" y="200" width="144" height="56" rx="7" fill="#ffffff" stroke="#fde047"/>
+  <text x="662" y="219" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">4 Fuse.js Indexes</text>
+  <text x="662" y="235" font-size="10.2" fill="#475569" text-anchor="middle">nameCore (600) · old (90)</text>
+  <text x="662" y="248" font-size="10.2" fill="#475569" text-anchor="middle">primary 0.36 · suggest 0.55</text>
+
+  <rect x="434" y="268" width="300" height="56" rx="7" fill="#ffffff" stroke="#fde047"/>
+  <text x="584" y="287" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">5-Tier Deterministic Ranker + Facet Pass</text>
+  <text x="584" y="303" font-size="10.2" fill="#475569" text-anchor="middle">Exact CIN → Partial/Typo CIN → Name → Old Name → Fuzzy</text>
+  <text x="584" y="317" font-size="10.2" fill="#059669" font-weight="600" text-anchor="middle">p50 = 1.05 ms · p95 = 4.84 ms · max = 6.36 ms</text>
+
+  <!-- Bidirectional arrows SearchApp <-> Engine -->
+  <line x1="510" y1="370" x2="510" y2="342" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <line x1="560" y1="338" x2="560" y2="366" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <text x="454" y="359" font-size="10" fill="#1d4ed8" font-weight="600">query + filters</text>
+  <text x="568" y="359" font-size="10" fill="#059669" font-weight="600">SearchOutcome</text>
+
+  <!-- UI Components Stack -->
+  <rect x="780" y="146" width="290" height="320" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="796" y="170" font-size="13" font-weight="700" fill="#0f172a">UI Components (src/components/)</text>
+
+  <rect x="796" y="184" width="258" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="810" y="203" font-size="12" font-weight="700" fill="#0f172a">SearchBar.tsx</text>
+  <text x="810" y="219" font-size="10.5" fill="#64748b">'/' shortcut · clear · 120-char notice</text>
+
+  <rect x="796" y="236" width="258" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="810" y="255" font-size="12" font-weight="700" fill="#0f172a">FilterBar.tsx</text>
+  <text x="810" y="271" font-size="10.5" fill="#64748b">Status pills · State select · live counts</text>
+
+  <rect x="796" y="288" width="258" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="810" y="307" font-size="12" font-weight="700" fill="#0f172a">ResultCard.tsx + StatusBadge + HighlightText</text>
+  <text x="810" y="323" font-size="10.5" fill="#64748b">Stretched button · old-name badge · CIN copy</text>
+  <text x="810" y="335" font-size="10" fill="#059669" font-weight="600">State · Incorporated · Paid-up Capital</text>
+
+  <rect x="796" y="348" width="258" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="810" y="367" font-size="12" font-weight="700" fill="#0f172a">CompanyDrawer.tsx + format.ts</text>
+  <text x="810" y="383" font-size="10.5" fill="#64748b">Focus trap · Escape · CIN 6-part breakdown</text>
+
+  <rect x="796" y="404" width="258" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="810" y="423" font-size="12" font-weight="700" fill="#0f172a">EmptyState.tsx</text>
+  <text x="810" y="439" font-size="10.5" fill="#64748b">Filter-conflict recovery · "Did you mean?"</text>
+
+  <!-- Arrow SearchApp -> UI -->
+  <line x1="654" y1="418" x2="776" y2="418" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="776" y1="242" x2="654" y2="395" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- Footer bar: Verification -->
+  <rect x="28" y="502" width="1064" height="40" rx="10" fill="#0f2544"/>
+  <text x="48" y="527" font-size="12" font-weight="600" fill="#e2e8f0">Verification Harness:</text>
+  <text x="190" y="527" font-size="11.5" fill="#93c5fd" font-family="ui-monospace, Consolas, monospace">scripts/eval-search.ts (25/25)</text>
+  <text x="440" y="527" font-size="11.5" fill="#6ee7b7" font-family="ui-monospace, Consolas, monospace">scripts/edge-qa.ts (600 CINs · 90 old names · 30 collisions)</text>
+  <text x="892" y="527" font-size="11.5" fill="#fde68a" font-family="ui-monospace, Consolas, monospace">tsc · eslint · next build</text>
+</svg>

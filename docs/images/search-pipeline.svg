@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="590" rx="16" fill="#f6f8fb" stroke="#e2e8f0"/>
+
+  <!-- Title -->
+  <text x="36" y="40" font-size="20" font-weight="700" fill="#0f2544">Search &amp; 5-Tier Deterministic Ranking Pipeline</text>
+  <text x="36" y="61" font-size="12.5" fill="#475569">How every keystroke moves from raw input through guards, match paths, tie-breakers, and live cross-facet filtering (engine.ts)</text>
+
+  <!-- Step 1: Preprocessing -->
+  <rect x="32" y="84" width="1056" height="72" rx="10" fill="#ffffff" stroke="#93c5fd" filter="url(#sh)"/>
+  <rect x="46" y="98" width="28" height="44" rx="6" fill="#1d4ed8"/>
+  <text x="60" y="125" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="88" y="112" font-size="13.5" font-weight="700" fill="#0f172a">Query Preprocessing &amp; Safety Caps</text>
+  <text x="88" y="131" font-size="11.5" fill="#475569">Trim → truncate display/scoring at MAX_QUERY_LENGTH = 120 chars (shows truncation banner) → derive cinNorm, cinFolded, queryFull, queryCore</text>
+  <text x="88" y="147" font-size="11" fill="#1d4ed8" font-family="ui-monospace, Consolas, monospace">Empty? → Tier 6 browse (all 600 sorted: Active → name → newer date → CIN) | Flags: isCinLike, hasOnlyBoilerplate, isTooShort (&lt;3 chars)</text>
+
+  <line x1="296" y1="156" x2="296" y2="188" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="790" y1="156" x2="790" y2="188" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Path A: CIN-like -->
+  <rect x="32" y="192" width="440" height="196" rx="12" fill="#eff6ff" stroke="#60a5fa" filter="url(#sh)"/>
+  <rect x="48" y="206" width="248" height="22" rx="11" fill="#1d4ed8"/>
+  <text x="172" y="221" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">PATH A · isCinLikeQuery(cinNorm) === true</text>
+
+  <text x="48" y="248" font-size="11" fill="#1e3a8a">Activates only when length ≥ 3 with a digit, or CIN-pattern alpha.</text>
+
+  <rect x="48" y="260" width="408" height="44" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <rect x="58" y="270" width="54" height="24" rx="5" fill="#0f2544"/>
+  <text x="85" y="286" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">TIER 1</text>
+  <text x="124" y="280" font-size="12" font-weight="700" fill="#0f172a">Exact CIN Match</text>
+  <text x="124" y="295" font-size="10.5" fill="#475569">doc.cinNorm === cinNorm · score 0.00 · "Exact CIN match"</text>
+
+  <rect x="48" y="312" width="408" height="62" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <rect x="58" y="322" width="54" height="24" rx="5" fill="#1e40af"/>
+  <text x="85" y="338" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">TIER 2</text>
+  <text x="124" y="332" font-size="12" font-weight="700" fill="#0f172a">Partial / Confusable / Typo CIN Match</text>
+  <text x="124" y="347" font-size="10.5" fill="#475569">prefix (0.05) → suffix (0.08) → substring (0.12) → O/0, I/1 folded</text>
+  <text x="124" y="362" font-size="10.5" fill="#475569">→ Damerau-Levenshtein (len ≥ 10: d≤1; len ≥ 15: d≤2)</text>
+
+  <!-- Path B: Name / Old Name -->
+  <rect x="496" y="192" width="592" height="196" rx="12" fill="#fffbeb" stroke="#fbbf24" filter="url(#sh)"/>
+  <rect x="512" y="206" width="290" height="22" rx="11" fill="#b45309"/>
+  <text x="657" y="221" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">PATH B · COMPANY NAME &amp; OLD NAME PATH</text>
+
+  <rect x="512" y="238" width="272" height="62" rx="8" fill="#ffffff" stroke="#fcd34d"/>
+  <rect x="522" y="248" width="52" height="22" rx="5" fill="#059669"/>
+  <text x="548" y="263" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">TIER 3</text>
+  <text x="584" y="257" font-size="11.5" font-weight="700" fill="#0f172a">Current Name Exact / Prefix</text>
+  <text x="584" y="272" font-size="10" fill="#475569">full === (0) → core === (0.04)</text>
+  <text x="584" y="286" font-size="10" fill="#475569">prefix (0.08) → token prefix (0.12)</text>
+
+  <rect x="798" y="238" width="274" height="62" rx="8" fill="#ffffff" stroke="#fcd34d"/>
+  <rect x="808" y="248" width="52" height="22" rx="5" fill="#d97706"/>
+  <text x="834" y="263" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">TIER 4</text>
+  <text x="870" y="257" font-size="11.5" font-weight="700" fill="#0f172a">Former Name Exact / Prefix</text>
+  <text x="870" y="272" font-size="10" fill="#475569">Same subRanks · badged amber:</text>
+  <text x="870" y="286" font-size="10" fill="#92400e" font-weight="600">"Matched former name"</text>
+
+  <rect x="512" y="308" width="560" height="66" rx="8" fill="#ffffff" stroke="#fcd34d"/>
+  <rect x="522" y="318" width="52" height="22" rx="5" fill="#7c3aed"/>
+  <text x="548" y="333" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">TIER 5</text>
+  <text x="584" y="328" font-size="11.5" font-weight="700" fill="#0f172a">Token-All Match (subRank 0/1)  +  Tuned Fuse.js Fuzzy Match (subRank 2)</text>
+  <text x="584" y="344" font-size="10.3" fill="#475569">Fuse guards: skip if boilerplate, len &lt; 3, len &gt; 60 (MAX_FUZZY_QUERY_LENGTH), OR exact multi-word hit exists!</text>
+  <text x="584" y="359" font-size="10.3" fill="#6d28d9" font-weight="600">Score cutoff: ≤ 0.31 (multi-word) · ≤ 0.35 (single-word) · old_name gets +0.03 tie-break bias</text>
+
+  <!-- Converge arrows -->
+  <line x1="252" y1="388" x2="252" y2="414" stroke="#475569" stroke-width="1.8"/>
+  <line x1="792" y1="388" x2="792" y2="414" stroke="#475569" stroke-width="1.8"/>
+  <line x1="252" y1="414" x2="560" y2="414" stroke="#475569" stroke-width="1.8"/>
+  <line x1="792" y1="414" x2="560" y2="414" stroke="#475569" stroke-width="1.8"/>
+  <line x1="560" y1="414" x2="560" y2="432" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Step 3: Sort & Tie-break -->
+  <rect x="32" y="434" width="520" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1" filter="url(#sh)"/>
+  <rect x="46" y="448" width="28" height="44" rx="6" fill="#0f2544"/>
+  <text x="60" y="475" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="88" y="460" font-size="13" font-weight="700" fill="#0f172a">Dedupe (upsertBest) &amp; Deterministic Sort</text>
+  <text x="88" y="478" font-size="10.8" fill="#475569">tier → subRank → precisionPenalty (India/(India), PTC/PLC) → score</text>
+  <text x="88" y="494" font-size="10.8" fill="#059669" font-weight="600">Tie-break: Active first (never hides others) → name → newer date → CIN</text>
+
+  <line x1="552" y1="470" x2="582" y2="470" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Step 4: Facets & Filter -->
+  <rect x="586" y="434" width="502" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1" filter="url(#sh)"/>
+  <rect x="600" y="448" width="28" height="44" rx="6" fill="#059669"/>
+  <text x="614" y="475" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="642" y="460" font-size="13" font-weight="700" fill="#0f172a">Filter + Live Cross-Facet Counting Pass</text>
+  <text x="642" y="478" font-size="10.8" fill="#475569">Single O(n) pass computes stateCounts (under status filter),</text>
+  <text x="642" y="494" font-size="10.8" fill="#475569">statusCounts (under state filter), unfilteredCount &amp; oldNameCount</text>
+
+  <!-- Step 5: Bottom Recovery Bar -->
+  <rect x="32" y="524" width="510" height="48" rx="9" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="48" y="545" font-size="11.5" font-weight="700" fill="#78350f">Filter Conflict (results === 0 &amp; unfilteredCount &gt; 0)</text>
+  <text x="48" y="561" font-size="10.5" fill="#92400e">Shows "N companies match if you clear filters" + 1-click clear button</text>
+
+  <rect x="562" y="524" width="526" height="48" rx="9" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="578" y="545" font-size="11.5" font-weight="700" fill="#0f172a">True Zero Match (unfilteredCount === 0)</text>
+  <text x="578" y="561" font-size="10.5" fill="#475569">Relaxed Fuse pass (threshold 0.55, len 3–60) returns up to 3 "Did you mean?" chips</text>
+</svg>

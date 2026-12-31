@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <rect width="1120" height="340" rx="16" fill="#f6f8fb" stroke="#e2e8f0"/>
+
+  <text x="36" y="40" font-size="20" font-weight="700" fill="#0f2544">21-Character Indian CIN Anatomy &amp; Fault-Tolerant Matching</text>
+  <text x="36" y="61" font-size="12.5" fill="#475569">Real record from companies.csv: Quillon Agro India Private Limited (formerly Everline Foods Pvt Ltd) · parsed in format.ts</text>
+
+  <!-- CIN Segment Boxes (total width ~1048 centered) -->
+  <!-- U -->
+  <rect x="36" y="96" width="66" height="68" rx="10" fill="#0f2544"/>
+  <text x="69" y="138" font-size="28" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">U</text>
+
+  <!-- 91543 -->
+  <rect x="114" y="96" width="210" height="68" rx="10" fill="#1e3a8a"/>
+  <text x="219" y="138" font-size="28" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">91543</text>
+
+  <!-- WB -->
+  <rect x="336" y="96" width="112" height="68" rx="10" fill="#0284c7"/>
+  <text x="392" y="138" font-size="28" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">WB</text>
+
+  <!-- 1991 -->
+  <rect x="460" y="96" width="176" height="68" rx="10" fill="#059669"/>
+  <text x="548" y="138" font-size="28" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1991</text>
+
+  <!-- PTC -->
+  <rect x="648" y="96" width="144" height="68" rx="10" fill="#d97706"/>
+  <text x="720" y="138" font-size="28" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">PTC</text>
+
+  <!-- 100411 -->
+  <rect x="804" y="96" width="280" height="68" rx="10" fill="#7c3aed"/>
+  <text x="944" y="138" font-size="28" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">100411</text>
+
+  <!-- Labels below segments -->
+  <g text-anchor="middle" font-size="11.5">
+    <text x="69" y="186" font-weight="700" fill="#0f2544">Listing</text>
+    <text x="69" y="202" fill="#64748b">U = Unlisted</text>
+    <text x="69" y="216" fill="#94a3b8" font-size="10">char 1 (600 U)</text>
+
+    <text x="219" y="186" font-weight="700" fill="#1e3a8a">Industry / NIC Segment</text>
+    <text x="219" y="202" fill="#64748b">5 digits (unique in sample CSV)</text>
+    <text x="219" y="216" fill="#94a3b8" font-size="10">chars 2–6</text>
+
+    <text x="392" y="186" font-weight="700" fill="#0369a1">State Code</text>
+    <text x="392" y="202" fill="#64748b">WB = West Bengal</text>
+    <text x="392" y="216" fill="#94a3b8" font-size="10">chars 7–8</text>
+
+    <text x="548" y="186" font-weight="700" fill="#065f46">Incorporation Year</text>
+    <text x="548" y="202" fill="#64748b">Matches incorporated date</text>
+    <text x="548" y="216" fill="#94a3b8" font-size="10">chars 9–12</text>
+
+    <text x="720" y="186" font-weight="700" fill="#92400e">Company Class</text>
+    <text x="720" y="202" fill="#64748b">PTC (506) / PLC (94)</text>
+    <text x="720" y="216" fill="#94a3b8" font-size="10">chars 13–15</text>
+
+    <text x="944" y="186" font-weight="700" fill="#5b21b6">Registration Sequence</text>
+    <text x="944" y="202" fill="#64748b">6 digits (100000–182063, step +137)</text>
+    <text x="944" y="216" fill="#94a3b8" font-size="10">chars 16–21</text>
+  </g>
+
+  <!-- Fault-tolerance cards -->
+  <rect x="36" y="242" width="250" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="52" y="264" font-size="11" font-weight="700" fill="#0f2544">Exact &amp; Formatted</text>
+  <text x="52" y="283" font-size="11" fill="#1d4ed8" font-family="ui-monospace, Consolas, monospace">u91543 wb1991-ptc 100411</text>
+  <text x="52" y="301" font-size="10.5" fill="#059669" font-weight="600">Tier 1 · Exact CIN match (600/600)</text>
+
+  <rect x="302" y="242" width="250" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="318" y="264" font-size="11" font-weight="700" fill="#0f2544">Partial Suffix / Prefix</text>
+  <text x="318" y="283" font-size="11" fill="#1d4ed8" font-family="ui-monospace, Consolas, monospace">100411  |  U91543WB1991</text>
+  <text x="318" y="301" font-size="10.5" fill="#059669" font-weight="600">Tier 2 · Partial CIN match (600/600)</text>
+
+  <rect x="568" y="242" width="250" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="584" y="264" font-size="11" font-weight="700" fill="#0f2544">Lookalike Characters</text>
+  <text x="584" y="283" font-size="11" fill="#b45309" font-family="ui-monospace, Consolas, monospace">U91543WB1991PTC1O0411</text>
+  <text x="584" y="301" font-size="10.5" fill="#059669" font-weight="600">O→0, I/L→1 folded (100/100 sample)</text>
+
+  <rect x="834" y="242" width="250" height="72" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="850" y="264" font-size="11" font-weight="700" fill="#0f2544">Swapped / Deleted Digit</text>
+  <text x="850" y="283" font-size="11" fill="#be123c" font-family="ui-monospace, Consolas, monospace">U91543WB1991PTC104011</text>
+  <text x="850" y="301" font-size="10.5" fill="#059669" font-weight="600">Damerau-Levenshtein ≤2 (100/100)</text>
+</svg>

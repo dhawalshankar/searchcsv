@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" width="1120" height="490" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <filter id="cardsh" x="-4%" y="-6%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.05"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="490" rx="16" fill="#f6f8fb" stroke="#e2e8f0"/>
+
+  <!-- Header -->
+  <text x="36" y="40" font-size="20" font-weight="700" fill="#0f2544">Dataset Profile &amp; Name Collision Landscape (companies.csv)</text>
+  <text x="36" y="61" font-size="12.5" fill="#475569">Why near-twin disambiguation and old-name attribution are essential: 600 verified rows · 0 malformed · 51.3% share an exact name</text>
+
+  <!-- Card 1: Status Breakdown -->
+  <rect x="30" y="84" width="330" height="378" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardsh)"/>
+  <text x="50" y="114" font-size="14" font-weight="700" fill="#0f172a">Company Status (600 total)</text>
+  <text x="50" y="133" font-size="11.5" fill="#64748b">43.5% (261 rows) are non-Active — never hidden</text>
+
+  <!-- Horizontal Stacked Bar -->
+  <rect x="50" y="152" width="164" height="24" rx="4" fill="#059669"/>
+  <rect x="216" y="152" width="44" height="24" rx="2" fill="#0284c7"/>
+  <rect x="262" y="152" width="41" height="24" rx="2" fill="#d97706"/>
+  <rect x="305" y="152" width="35" height="24" rx="4" fill="#e11d48"/>
+
+  <!-- Legend / Rows -->
+  <g font-size="12">
+    <circle cx="58" cy="212" r="5" fill="#059669"/>
+    <text x="72" y="216" font-weight="600" fill="#0f172a">Active</text>
+    <text x="336" y="216" text-anchor="end" fill="#334155" font-family="ui-monospace, Consolas, monospace">339 (56.5%)</text>
+
+    <circle cx="58" cy="244" r="5" fill="#0284c7"/>
+    <text x="72" y="248" font-weight="600" fill="#0f172a">Amalgamated</text>
+    <text x="336" y="248" text-anchor="end" fill="#334155" font-family="ui-monospace, Consolas, monospace"> 91 (15.2%)</text>
+
+    <circle cx="58" cy="276" r="5" fill="#d97706"/>
+    <text x="72" y="280" font-weight="600" fill="#0f172a">Under Liquidation</text>
+    <text x="336" y="280" text-anchor="end" fill="#334155" font-family="ui-monospace, Consolas, monospace"> 85 (14.2%)</text>
+
+    <circle cx="58" cy="308" r="5" fill="#e11d48"/>
+    <text x="72" y="312" font-weight="600" fill="#0f172a">Strike Off</text>
+    <text x="336" y="312" text-anchor="end" fill="#334155" font-family="ui-monospace, Consolas, monospace"> 85 (14.2%)</text>
+  </g>
+
+  <line x1="50" y1="336" x2="340" y2="336" stroke="#e2e8f0"/>
+  <text x="50" y="362" font-size="12.5" font-weight="700" fill="#0f172a">Legal Suffix &amp; India Token</text>
+  <text x="50" y="384" font-size="11.5" fill="#475569">name: 506 Private Limited (PTC) · 94 Limited (PLC)</text>
+  <text x="50" y="404" font-size="11.5" fill="#475569">India token: 191 plain "India" · 20 "(India)"</text>
+  <text x="50" y="424" font-size="11.2" fill="#92400e" font-weight="600">old_name (90): 42 Private Ltd · 35 Pvt Ltd · 13 Ltd</text>
+  <text x="50" y="444" font-size="11" fill="#64748b">Years: 1985–2024 · Capital: ₹2 L to ₹4.99 Cr</text>
+
+  <!-- Card 2: State Distribution -->
+  <rect x="380" y="84" width="340" height="378" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardsh)"/>
+  <text x="400" y="114" font-size="14" font-weight="700" fill="#0f172a">State Distribution (10 States)</text>
+  <text x="400" y="133" font-size="11.5" fill="#64748b">100% match CIN state code (incl. TG → Telangana)</text>
+
+  <!-- Horizontal bars (max width 150px = 70) -->
+  <g font-size="11.5" fill="#334155">
+    <text x="400" y="166">Delhi (DL)</text><rect x="526" y="155" width="144" height="14" rx="3" fill="#0f2544"/><text x="678" y="166" font-family="ui-monospace, Consolas, monospace" font-size="11">70</text>
+    <text x="400" y="196">Uttar Pradesh (UP)</text><rect x="526" y="185" width="144" height="14" rx="3" fill="#0f2544"/><text x="678" y="196" font-family="ui-monospace, Consolas, monospace" font-size="11">70</text>
+    <text x="400" y="226">Gujarat (GJ)</text><rect x="526" y="215" width="138" height="14" rx="3" fill="#1e3a8a"/><text x="672" y="226" font-family="ui-monospace, Consolas, monospace" font-size="11">67</text>
+    <text x="400" y="256">Rajasthan (RJ)</text><rect x="526" y="245" width="134" height="14" rx="3" fill="#1e3a8a"/><text x="668" y="256" font-family="ui-monospace, Consolas, monospace" font-size="11">65</text>
+    <text x="400" y="286">Karnataka (KA)</text><rect x="526" y="275" width="128" height="14" rx="3" fill="#1d4ed8"/><text x="662" y="286" font-family="ui-monospace, Consolas, monospace" font-size="11">62</text>
+    <text x="400" y="316">Maharashtra (MH)</text><rect x="526" y="305" width="123" height="14" rx="3" fill="#1d4ed8"/><text x="657" y="316" font-family="ui-monospace, Consolas, monospace" font-size="11">60</text>
+    <text x="400" y="346">West Bengal (WB)</text><rect x="526" y="335" width="117" height="14" rx="3" fill="#3b82f6"/><text x="651" y="346" font-family="ui-monospace, Consolas, monospace" font-size="11">57</text>
+    <text x="400" y="376">Kerala (KL)</text><rect x="526" y="365" width="107" height="14" rx="3" fill="#3b82f6"/><text x="641" y="376" font-family="ui-monospace, Consolas, monospace" font-size="11">52</text>
+    <text x="400" y="406">Tamil Nadu (TN)</text><rect x="526" y="395" width="107" height="14" rx="3" fill="#60a5fa"/><text x="641" y="406" font-family="ui-monospace, Consolas, monospace" font-size="11">52</text>
+    <text x="400" y="436">Telangana (TG)</text><rect x="526" y="425" width="93" height="14" rx="3" fill="#60a5fa"/><text x="627" y="436" font-family="ui-monospace, Consolas, monospace" font-size="11">45</text>
+  </g>
+
+  <!-- Card 3: Collision Landscape -->
+  <rect x="740" y="84" width="350" height="378" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardsh)"/>
+  <text x="760" y="114" font-size="14" font-weight="700" fill="#0f172a">Collision &amp; Disambiguation Risk</text>
+  <text x="760" y="133" font-size="11.5" fill="#64748b">Only 260 brand×sector combos across 600 rows</text>
+
+  <g>
+    <rect x="760" y="152" width="310" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="774" y="172" font-size="12" font-weight="700" fill="#0f172a">Brand + Sector Clusters</text>
+    <text x="774" y="187" font-size="10.5" fill="#64748b">177 groups · max 7 rows (Manthan Logistics)</text>
+    <text x="1056" y="178" text-anchor="end" font-size="14" font-weight="700" fill="#0f2544" font-family="ui-monospace, Consolas, monospace">517 (86.2%)</text>
+
+    <rect x="760" y="206" width="310" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="774" y="226" font-size="12" font-weight="700" fill="#0f172a">Exact Duplicate Current Name</text>
+    <text x="774" y="241" font-size="10.5" fill="#64748b">132 groups · up to 5 identical names</text>
+    <text x="1056" y="232" text-anchor="end" font-size="14" font-weight="700" fill="#1d4ed8" font-family="ui-monospace, Consolas, monospace">308 (51.3%)</text>
+
+    <rect x="760" y="260" width="310" height="44" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="774" y="280" font-size="12" font-weight="700" fill="#78350f">Has Former Name (old_name)</text>
+    <text x="774" y="295" font-size="10.5" fill="#92400e">86 unique · 4 shared by 2 companies each</text>
+    <text x="1056" y="286" text-anchor="end" font-size="14" font-weight="700" fill="#b45309" font-family="ui-monospace, Consolas, monospace"> 90 (15.0%)</text>
+
+    <rect x="760" y="314" width="310" height="44" rx="8" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="774" y="334" font-size="12" font-weight="700" fill="#881337">old_name == Current Name</text>
+    <text x="774" y="349" font-size="10.5" fill="#9f1239">Exact cross-entity collisions (65 core-level)</text>
+    <text x="1056" y="340" text-anchor="end" font-size="14" font-weight="700" fill="#be123c" font-family="ui-monospace, Consolas, monospace"> 30 rows</text>
+
+    <rect x="760" y="368" width="310" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="774" y="388" font-size="12" font-weight="700" fill="#0f172a">Same Name + State</text>
+    <text x="774" y="403" font-size="10.5" fill="#64748b">8 also share Status · 1 also shares Year (1987)</text>
+    <text x="1056" y="394" text-anchor="end" font-size="14" font-weight="700" fill="#0f2544" font-family="ui-monospace, Consolas, monospace"> 28 groups</text>
+
+    <rect x="760" y="422" width="310" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="915" y="440" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">600/600 Unique CINs · 0 Duplicate Rows</text>
+  </g>
+</svg>
